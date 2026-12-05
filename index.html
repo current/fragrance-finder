@@ -136,6 +136,8 @@ const DUPEH=['dossier','lattafa','armaf','afnan','rayhaan','zimaya','khadlaj','s
 const LIKE=[[/club de nuit intense/i,'Creed Aventus'],[/club de nuit untold/i,'MFK Baccarat Rouge 540'],[/club de nuit iconic/i,'Bleu de Chanel Parfum'],[/odyssey mandarin sky/i,'JPG Scandal Pour Homme / Le Male Elixir'],[/^khamrah eau/i,"Kilian Angels' Share"],[/9 ?pm(?! night| rebel)/i,'JPG Ultra Male'],[/supremacy not only intense/i,'Creed Aventus Absolu']];
 DATA.forEach(f=>{const b=(f.b||'').toLowerCase();f.d=(DUPEH.some(h=>b.includes(h))||(/inspired by/i.test(f.n)&&!/hotel/i.test(f.n)))?1:0;const l=LIKE.find(([re])=>re.test(f.n));f.like=l?l[1]:''});
 function wr(fr){if(!fr||!fr.r)return 0;const v=fr.v||0,k=400;return (v/(v+k))*fr.r+(k/(v+k))*3.9}
+function wl(fr){if(!fr||!fr.lon)return 0;const v=fr.v||0,k=150;return (v/(v+k))*fr.lon+(k/(v+k))*3.2}
+function ws(fr){if(!fr||!fr.sil)return 0;const v=fr.v||0,k=150;return (v/(v+k))*fr.sil+(k/(v+k))*2.4}
 const STORES=['Sephora','Ulta','Nordstrom','Nordstrom Rack'];
 const SHORT={'Sephora':'Sephora','Ulta':'Ulta','Nordstrom':'Nordstrom','Nordstrom Rack':'Rack'};
 const SIZES=[['mini','Mini (<8ml)'],['travel','Travel (8-15ml)'],['small','Small (16-40ml)'],['medium','Medium (41-75ml)'],['full','Full (76ml+)']];
@@ -178,7 +180,7 @@ function view(f,opt={}){
   const disc=Math.max(0,...rows.map(r=>r.o.r?(1-r.o.p/r.o.r):0));
   return {f,rows,minp,ppm,disc};
 }
-function sortList(L,how){const k={match:(a,b)=>b.f.mc-a.f.mc||a.minp-b.minp,price:(a,b)=>a.minp-b.minp,value:(a,b)=>a.ppm-b.ppm,disc:(a,b)=>b.disc-a.disc,brand:(a,b)=>(a.f.b||'').localeCompare(b.f.b||''),fr:(a,b)=>wr(b.f.fr)-wr(a.f.fr)||a.minp-b.minp,lon:(a,b)=>((b.f.fr&&b.f.fr.lon)||0)-((a.f.fr&&a.f.fr.lon)||0)||wr(b.f.fr)-wr(a.f.fr),sil:(a,b)=>((b.f.fr&&b.f.fr.sil)||0)-((a.f.fr&&a.f.fr.sil)||0)||wr(b.f.fr)-wr(a.f.fr)}[how];return L.sort(k)}
+function sortList(L,how){const k={match:(a,b)=>b.f.mc-a.f.mc||a.minp-b.minp,price:(a,b)=>a.minp-b.minp,value:(a,b)=>a.ppm-b.ppm,disc:(a,b)=>b.disc-a.disc,brand:(a,b)=>(a.f.b||'').localeCompare(b.f.b||''),fr:(a,b)=>wr(b.f.fr)-wr(a.f.fr)||a.minp-b.minp,lon:(a,b)=>wl(b.f.fr)-wl(a.f.fr)||wr(b.f.fr)-wr(a.f.fr),sil:(a,b)=>ws(b.f.fr)-ws(a.f.fr)||wr(b.f.fr)-wr(a.f.fr)}[how];return L.sort(k)}
 function inShort(fid,i){return short.some(x=>x.f===fid&&x.i===i)}
 function toggleShort(fid,i,o){const k=short.findIndex(x=>x.f===fid&&x.i===i);if(k>=0)short.splice(k,1);else short.push({f:fid,i,s:o.s,p:o.p,u:o.u});localStorage.setItem('ff_short',JSON.stringify(short));$('#slc').textContent=short.length;if(st.tab==='short')render()}
 function vibeBadge(m){if(m>=5)return '<span class="b vibe">Your vibe</span>';if(m>=2.5)return '<span class="b good">Good fit</span>';return ''}
@@ -243,7 +245,7 @@ function frBadge(fr){if(!fr||!fr.r)return '';const L=['','very weak','weak','mod
 function clonesView(){
   const q=st.q.toLowerCase();
   let L=WM.filter(w=>(wmW||!w.w)&&(!wmSafe||w.bestSafe)&&(!wmHouse||w.b===wmHouse)&&(!q||(w.b+' '+w.n+' '+(w.co||'')).toLowerCase().includes(q))&&w.best.p<=st.max);
-  const srt={rv:(a,b)=>(b.rv||0)-(a.rv||0),price:(a,b)=>a.best.p-b.best.p,fr:(a,b)=>wr(b.fr)-wr(a.fr)||(b.rv||0)-(a.rv||0),lon:(a,b)=>((b.fr&&b.fr.lon)||0)-((a.fr&&a.fr.lon)||0)||wr(b.fr)-wr(a.fr),sil:(a,b)=>((b.fr&&b.fr.sil)||0)-((a.fr&&a.fr.sil)||0)||wr(b.fr)-wr(a.fr),like:(a,b)=>(!!b.co-!!a.co)||(b.rv||0)-(a.rv||0)}[wmSort];L.sort(srt);
+  const srt={rv:(a,b)=>(b.rv||0)-(a.rv||0),price:(a,b)=>a.best.p-b.best.p,fr:(a,b)=>wr(b.fr)-wr(a.fr)||(b.rv||0)-(a.rv||0),lon:(a,b)=>wl(b.fr)-wl(a.fr)||wr(b.fr)-wr(a.fr),sil:(a,b)=>ws(b.fr)-ws(a.fr)||wr(b.fr)-wr(a.fr),like:(a,b)=>(!!b.co-!!a.co)||(b.rv||0)-(a.rv||0)}[wmSort];L.sort(srt);
   const houses=[...new Set(WM.map(w=>w.b))].sort();
   const h=`<div class="hero"><h2>Walmart clones: ${WM.filter(w=>!w.w).length.toLocaleString()} men's/unisex products from ${houses.length} clone houses</h2>
   <p><span class="pill safe">Safe seller</span> means it's <b>sold by Walmart.com or Dossier's own store</b>. Those are the only ones I'd trust. Nearly all Middle Eastern clones on Walmart come from third-party sellers, and people have reported fakes (wrong holograms, missing scan codes, a Khamrah shipped from China). <span class="pill risk">3rd-party</span> listings are cheaper but risky.</p>
