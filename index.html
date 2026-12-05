@@ -178,7 +178,7 @@ function view(f,opt={}){
   const disc=Math.max(0,...rows.map(r=>r.o.r?(1-r.o.p/r.o.r):0));
   return {f,rows,minp,ppm,disc};
 }
-function sortList(L,how){const k={match:(a,b)=>b.f.mc-a.f.mc||a.minp-b.minp,price:(a,b)=>a.minp-b.minp,value:(a,b)=>a.ppm-b.ppm,disc:(a,b)=>b.disc-a.disc,brand:(a,b)=>(a.f.b||'').localeCompare(b.f.b||''),fr:(a,b)=>wr(b.f.fr)-wr(a.f.fr)||a.minp-b.minp,lon:(a,b)=>((b.f.fr&&b.f.fr.lon)||0)-((a.f.fr&&a.f.fr.lon)||0)}[how];return L.sort(k)}
+function sortList(L,how){const k={match:(a,b)=>b.f.mc-a.f.mc||a.minp-b.minp,price:(a,b)=>a.minp-b.minp,value:(a,b)=>a.ppm-b.ppm,disc:(a,b)=>b.disc-a.disc,brand:(a,b)=>(a.f.b||'').localeCompare(b.f.b||''),fr:(a,b)=>wr(b.f.fr)-wr(a.f.fr)||a.minp-b.minp,lon:(a,b)=>((b.f.fr&&b.f.fr.lon)||0)-((a.f.fr&&a.f.fr.lon)||0)||wr(b.f.fr)-wr(a.f.fr),sil:(a,b)=>((b.f.fr&&b.f.fr.sil)||0)-((a.f.fr&&a.f.fr.sil)||0)||wr(b.f.fr)-wr(a.f.fr)}[how];return L.sort(k)}
 function inShort(fid,i){return short.some(x=>x.f===fid&&x.i===i)}
 function toggleShort(fid,i,o){const k=short.findIndex(x=>x.f===fid&&x.i===i);if(k>=0)short.splice(k,1);else short.push({f:fid,i,s:o.s,p:o.p,u:o.u});localStorage.setItem('ff_short',JSON.stringify(short));$('#slc').textContent=short.length;if(st.tab==='short')render()}
 function vibeBadge(m){if(m>=5)return '<span class="b vibe">Your vibe</span>';if(m>=2.5)return '<span class="b good">Good fit</span>';return ''}
@@ -200,7 +200,7 @@ function card(v){
 function grid(L,intro){
   const shown=L.slice(0,st.limit);
   return `${intro||''}<div class="bar"><span class="count">${L.length.toLocaleString()} fragrances</span><label>Sort <select id="sort">
-  <option value="match">Best match for your taste</option><option value="price">Lowest price</option><option value="value">Best value (per ml)</option><option value="disc">Biggest discount</option><option value="fr">Fragrantica rating (vote-weighted)</option><option value="lon">Longest lasting</option><option value="brand">Brand A-Z</option></select></label></div>
+  <option value="match">Best match for your taste</option><option value="price">Lowest price</option><option value="value">Best value (per ml)</option><option value="disc">Biggest discount</option><option value="fr">Fragrantica rating (vote-weighted)</option><option value="lon">Longest lasting</option><option value="sil">Strongest sillage</option><option value="brand">Brand A-Z</option></select></label></div>
   ${L.length?`<div class="grid">${shown.map(card).join('')}</div>`:'<div class="empty">Nothing matches. Try loosening a filter.</div>'}
   ${L.length>st.limit?`<button class="more" id="more">Show more (${(L.length-st.limit).toLocaleString()} left)</button>`:''}`;
 }
@@ -243,14 +243,14 @@ function frBadge(fr){if(!fr||!fr.r)return '';const L=['','very weak','weak','mod
 function clonesView(){
   const q=st.q.toLowerCase();
   let L=WM.filter(w=>(wmW||!w.w)&&(!wmSafe||w.bestSafe)&&(!wmHouse||w.b===wmHouse)&&(!q||(w.b+' '+w.n+' '+(w.co||'')).toLowerCase().includes(q))&&w.best.p<=st.max);
-  const srt={rv:(a,b)=>(b.rv||0)-(a.rv||0),price:(a,b)=>a.best.p-b.best.p,fr:(a,b)=>wr(b.fr)-wr(a.fr)||(b.rv||0)-(a.rv||0),like:(a,b)=>(!!b.co-!!a.co)||(b.rv||0)-(a.rv||0)}[wmSort];L.sort(srt);
+  const srt={rv:(a,b)=>(b.rv||0)-(a.rv||0),price:(a,b)=>a.best.p-b.best.p,fr:(a,b)=>wr(b.fr)-wr(a.fr)||(b.rv||0)-(a.rv||0),lon:(a,b)=>((b.fr&&b.fr.lon)||0)-((a.fr&&a.fr.lon)||0)||wr(b.fr)-wr(a.fr),sil:(a,b)=>((b.fr&&b.fr.sil)||0)-((a.fr&&a.fr.sil)||0)||wr(b.fr)-wr(a.fr),like:(a,b)=>(!!b.co-!!a.co)||(b.rv||0)-(a.rv||0)}[wmSort];L.sort(srt);
   const houses=[...new Set(WM.map(w=>w.b))].sort();
   const h=`<div class="hero"><h2>Walmart clones: ${WM.filter(w=>!w.w).length.toLocaleString()} men's/unisex products from ${houses.length} clone houses</h2>
   <p><span class="pill safe">Safe seller</span> means it's <b>sold by Walmart.com or Dossier's own store</b>. Those are the only ones I'd trust. Nearly all Middle Eastern clones on Walmart come from third-party sellers, and people have reported fakes (wrong holograms, missing scan codes, a Khamrah shipped from China). <span class="pill risk">3rd-party</span> listings are cheaper but risky.</p>
   <p>Each card shows the cheapest seller and, if one exists, the cheapest <b>safe</b> seller. Your Walmart gift card works on Walmart.com items. Most guides say it also works on third-party items, but a few sellers may opt out. "Smells like" comes from the listing name or well-known clone matches.</p>
   <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center"><label class="tog" style="gap:8px"><input type="checkbox" id="wmsafe" ${wmSafe?'checked':''}><span>Safe sellers only</span></label><label class="tog" style="gap:8px"><input type="checkbox" id="wmw" ${wmW?'checked':''}><span>Include women's-leaning dupes</span></label>
   <label>Brand <select id="wmhouse"><option value="">All</option>${houses.map(x=>`<option ${x===wmHouse?'selected':''}>${esc(x)}</option>`).join('')}</select></label>
-  <label>Sort <select id="wmsort"><option value="rv">Most reviewed</option><option value="price">Lowest price</option><option value="fr">Fragrantica rating</option><option value="like">Has "smells like"</option></select></label>
+  <label>Sort <select id="wmsort"><option value="rv">Most reviewed</option><option value="price">Lowest price</option><option value="fr">Fragrantica rating</option><option value="lon">Longest lasting</option><option value="sil">Strongest sillage</option><option value="like">Has "smells like"</option></select></label>
   <span class="count">${L.length.toLocaleString()} shown</span></div></div>
   <div class="grid">${L.slice(0,wmLimit).map(w=>{const b=w.best,s=w.bestSafe;return `<div class="card">${w.img?`<div class="pic"><img loading="lazy" src="${esc(w.img)}" alt=""></div>`:''}<div class="brand"><span>${esc(w.b)}</span><span class="pill ${s?'safe':'risk'}">${s?'Safe seller available':'3rd-party only'}</span></div>
   <div class="name" style="font-size:14.5px">${esc(w.n)}</div>
